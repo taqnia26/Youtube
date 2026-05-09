@@ -1,17 +1,18 @@
 import { Layout } from "@/components/layout";
-import { useSearchVideos } from "@workspace/api-client-react";
+import { useSearchVideos, getSearchVideosQueryKey } from "@workspace/api-client-react";
 import { VideoCard } from "@/components/video-card";
 import { Loader2 } from "lucide-react";
-import { useLocation } from "wouter";
+import { useSearch } from "wouter";
 
 export default function Search() {
-  const [location] = useLocation();
-  const searchParams = new URLSearchParams(location.split('?')[1] || "");
+  const search = useSearch();
+  const searchParams = new URLSearchParams(search);
   const q = searchParams.get("q") || "";
 
   const { data: searchResults, isLoading, isError } = useSearchVideos({ q }, {
     query: {
-      enabled: !!q
+      enabled: !!q,
+      queryKey: getSearchVideosQueryKey({ q }),
     }
   });
 

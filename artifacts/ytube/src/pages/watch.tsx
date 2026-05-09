@@ -5,7 +5,8 @@ import {
   useGetTrendingVideos,
   useGetMyPlaylists,
   useAddVideoToPlaylist,
-  getGetVideoDetailsQueryKey
+  getGetVideoDetailsQueryKey,
+  getGetMyPlaylistsQueryKey
 } from "@workspace/api-client-react";
 import { VideoCard } from "@/components/video-card";
 import { Loader2, Plus, Check } from "lucide-react";
@@ -36,7 +37,7 @@ export default function Watch() {
   });
 
   const { data: trendingVideos } = useGetTrendingVideos();
-  const { data: playlists } = useGetMyPlaylists({ query: { enabled: isSignedIn } });
+  const { data: playlists } = useGetMyPlaylists({ query: { enabled: !!isSignedIn, queryKey: getGetMyPlaylistsQueryKey() } });
   
   const addToPlaylistMutation = useAddVideoToPlaylist();
 
@@ -125,7 +126,7 @@ export default function Watch() {
                           حفظ
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-56" dir="rtl">
+                      <DropdownMenuContent align="end" className="w-56">
                         <DropdownMenuLabel>حفظ في قائمة تشغيل</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         {playlists?.map(playlist => (

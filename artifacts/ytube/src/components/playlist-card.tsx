@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { ListVideo } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ar } from "date-fns/locale";
-import type { Playlist } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { Playlist } from "@workspace/api-client-react";
 
 export function PlaylistCard({ playlist }: { playlist: Playlist }) {
   return (

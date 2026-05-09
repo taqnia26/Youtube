@@ -73,7 +73,7 @@ router.get("/youtube/search", async (req, res): Promise<void> => {
     });
 
     const searchRes = await fetch(`${YOUTUBE_API_BASE}/search?${params}`);
-    const searchData = await searchRes.json();
+    const searchData = await searchRes.json() as any;
 
     if (!searchRes.ok) {
       req.log.error({ status: searchRes.status, data: searchData }, "YouTube API error");
@@ -91,7 +91,7 @@ router.get("/youtube/search", async (req, res): Promise<void> => {
         key: YOUTUBE_API_KEY,
       });
       const detailsRes = await fetch(`${YOUTUBE_API_BASE}/videos?${detailsParams}`);
-      const detailsData = await detailsRes.json();
+      const detailsData = await detailsRes.json() as any;
       for (const item of detailsData.items || []) {
         detailsMap[item.id] = item;
       }
@@ -137,7 +137,7 @@ router.get("/youtube/trending", async (req, res): Promise<void> => {
     });
 
     const trendRes = await fetch(`${YOUTUBE_API_BASE}/videos?${params}`);
-    const trendData = await trendRes.json();
+    const trendData = await trendRes.json() as any;
 
     if (!trendRes.ok) {
       req.log.error({ status: trendRes.status, data: trendData }, "YouTube trending API error");
@@ -180,7 +180,7 @@ router.get("/youtube/video/:videoId", async (req, res): Promise<void> => {
     });
 
     const videoRes = await fetch(`${YOUTUBE_API_BASE}/videos?${queryParams}`);
-    const videoData = await videoRes.json();
+    const videoData = await videoRes.json() as any;
 
     if (!videoRes.ok) {
       req.log.error({ status: videoRes.status }, "YouTube video API error");

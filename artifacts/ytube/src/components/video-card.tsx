@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import { ar } from "date-fns/locale";
-import type { VideoItem } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { VideoItem } from "@workspace/api-client-react";
 
 export function VideoCard({ video }: { video: VideoItem }) {
   return (
