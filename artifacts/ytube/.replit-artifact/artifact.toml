@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "YTube — بث فيديوهات بدون إعلانات"
+version = "1.0.0"
+id = "artifacts/ytube"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22534
+
+[services.development]
+run = "pnpm --filter @workspace/ytube run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ytube", "run", "build" ]
+publicDir = "artifacts/ytube/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22534"
+BASE_PATH = "/"

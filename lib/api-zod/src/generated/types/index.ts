@@ -6,4 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./getTrendingVideosParams";
 export * from "./healthStatus";
+export * from "./playlist";
+export * from "./playlistInput";
+export * from "./playlistSummary";
+export * from "./playlistUpdate";
+export * from "./playlistVideo";
+export * from "./playlistVideoInput";
+export * from "./playlistWithVideos";
+export * from "./searchVideosParams";
+export * from "./videoItem";
+export * from "./videoSearchResult";
+export * from "./videoThumbnail";

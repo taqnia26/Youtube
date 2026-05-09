@@ -8,3 +8,106 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface VideoThumbnail {
+  url: string;
+  /** @nullable */
+  width?: number | null;
+  /** @nullable */
+  height?: number | null;
+}
+
+export interface VideoItem {
+  videoId: string;
+  title: string;
+  description: string;
+  channelTitle: string;
+  channelId: string;
+  publishedAt: string;
+  /** @nullable */
+  duration?: string | null;
+  /** @nullable */
+  viewCount?: string | null;
+  /** @nullable */
+  likeCount?: string | null;
+  thumbnail: VideoThumbnail;
+}
+
+export interface VideoSearchResult {
+  items: VideoItem[];
+  /** @nullable */
+  nextPageToken?: string | null;
+  totalResults: number;
+}
+
+export interface Playlist {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  userId: string;
+  videoCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlaylistInput {
+  /** @minLength 1 */
+  name: string;
+  description?: string;
+}
+
+export interface PlaylistUpdate {
+  /** @minLength 1 */
+  name?: string;
+  description?: string;
+}
+
+export interface PlaylistVideo {
+  id: number;
+  playlistId: number;
+  videoId: string;
+  title: string;
+  channelTitle: string;
+  thumbnailUrl: string;
+  /** @nullable */
+  duration?: string | null;
+  addedAt: string;
+}
+
+export interface PlaylistVideoInput {
+  videoId: string;
+  title: string;
+  channelTitle: string;
+  thumbnailUrl: string;
+  duration?: string;
+}
+
+export interface PlaylistWithVideos {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  userId: string;
+  videoCount: number;
+  createdAt: string;
+  updatedAt: string;
+  videos: PlaylistVideo[];
+}
+
+export interface PlaylistSummary {
+  totalPlaylists: number;
+  totalVideos: number;
+  recentPlaylists: Playlist[];
+}
+
+export type SearchVideosParams = {
+  q: string;
+  pageToken?: string;
+  maxResults?: number;
+};
+
+export type GetTrendingVideosParams = {
+  pageToken?: string;
+  maxResults?: number;
+};

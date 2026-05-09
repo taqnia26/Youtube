@@ -5,18 +5,34 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  GetTrendingVideosParams,
+  HealthStatus,
+  Playlist,
+  PlaylistInput,
+  PlaylistSummary,
+  PlaylistUpdate,
+  PlaylistVideo,
+  PlaylistVideoInput,
+  PlaylistWithVideos,
+  SearchVideosParams,
+  VideoItem,
+  VideoSearchResult,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +108,954 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Search YouTube videos
+ */
+export const getSearchVideosUrl = (params: SearchVideosParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/youtube/search?${stringifiedParams}`
+    : `/api/youtube/search`;
+};
+
+export const searchVideos = async (
+  params: SearchVideosParams,
+  options?: RequestInit,
+): Promise<VideoSearchResult> => {
+  return customFetch<VideoSearchResult>(getSearchVideosUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getSearchVideosQueryKey = (params?: SearchVideosParams) => {
+  return [`/api/youtube/search`, ...(params ? [params] : [])] as const;
+};
+
+export const getSearchVideosQueryOptions = <
+  TData = Awaited<ReturnType<typeof searchVideos>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchVideosParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchVideos>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSearchVideosQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof searchVideos>>> = ({
+    signal,
+  }) => searchVideos(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof searchVideos>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type SearchVideosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof searchVideos>>
+>;
+export type SearchVideosQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Search YouTube videos
+ */
+
+export function useSearchVideos<
+  TData = Awaited<ReturnType<typeof searchVideos>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchVideosParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchVideos>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getSearchVideosQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get trending YouTube videos
+ */
+export const getGetTrendingVideosUrl = (params?: GetTrendingVideosParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/youtube/trending?${stringifiedParams}`
+    : `/api/youtube/trending`;
+};
+
+export const getTrendingVideos = async (
+  params?: GetTrendingVideosParams,
+  options?: RequestInit,
+): Promise<VideoSearchResult> => {
+  return customFetch<VideoSearchResult>(getGetTrendingVideosUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTrendingVideosQueryKey = (
+  params?: GetTrendingVideosParams,
+) => {
+  return [`/api/youtube/trending`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetTrendingVideosQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTrendingVideos>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetTrendingVideosParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTrendingVideos>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetTrendingVideosQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getTrendingVideos>>
+  > = ({ signal }) => getTrendingVideos(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTrendingVideos>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTrendingVideosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTrendingVideos>>
+>;
+export type GetTrendingVideosQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get trending YouTube videos
+ */
+
+export function useGetTrendingVideos<
+  TData = Awaited<ReturnType<typeof getTrendingVideos>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetTrendingVideosParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTrendingVideos>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTrendingVideosQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get details for a specific video
+ */
+export const getGetVideoDetailsUrl = (videoId: string) => {
+  return `/api/youtube/video/${videoId}`;
+};
+
+export const getVideoDetails = async (
+  videoId: string,
+  options?: RequestInit,
+): Promise<VideoItem> => {
+  return customFetch<VideoItem>(getGetVideoDetailsUrl(videoId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetVideoDetailsQueryKey = (videoId: string) => {
+  return [`/api/youtube/video/${videoId}`] as const;
+};
+
+export const getGetVideoDetailsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getVideoDetails>>,
+  TError = ErrorType<void>,
+>(
+  videoId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getVideoDetails>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetVideoDetailsQueryKey(videoId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getVideoDetails>>> = ({
+    signal,
+  }) => getVideoDetails(videoId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!videoId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getVideoDetails>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetVideoDetailsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getVideoDetails>>
+>;
+export type GetVideoDetailsQueryError = ErrorType<void>;
+
+/**
+ * @summary Get details for a specific video
+ */
+
+export function useGetVideoDetails<
+  TData = Awaited<ReturnType<typeof getVideoDetails>>,
+  TError = ErrorType<void>,
+>(
+  videoId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getVideoDetails>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetVideoDetailsQueryOptions(videoId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get all playlists for the authenticated user
+ */
+export const getGetMyPlaylistsUrl = () => {
+  return `/api/playlists`;
+};
+
+export const getMyPlaylists = async (
+  options?: RequestInit,
+): Promise<Playlist[]> => {
+  return customFetch<Playlist[]>(getGetMyPlaylistsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyPlaylistsQueryKey = () => {
+  return [`/api/playlists`] as const;
+};
+
+export const getGetMyPlaylistsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyPlaylists>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyPlaylists>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyPlaylistsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyPlaylists>>> = ({
+    signal,
+  }) => getMyPlaylists({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyPlaylists>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMyPlaylistsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyPlaylists>>
+>;
+export type GetMyPlaylistsQueryError = ErrorType<void>;
+
+/**
+ * @summary Get all playlists for the authenticated user
+ */
+
+export function useGetMyPlaylists<
+  TData = Awaited<ReturnType<typeof getMyPlaylists>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyPlaylists>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMyPlaylistsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new playlist
+ */
+export const getCreatePlaylistUrl = () => {
+  return `/api/playlists`;
+};
+
+export const createPlaylist = async (
+  playlistInput: PlaylistInput,
+  options?: RequestInit,
+): Promise<Playlist> => {
+  return customFetch<Playlist>(getCreatePlaylistUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(playlistInput),
+  });
+};
+
+export const getCreatePlaylistMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPlaylist>>,
+    TError,
+    { data: BodyType<PlaylistInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createPlaylist>>,
+  TError,
+  { data: BodyType<PlaylistInput> },
+  TContext
+> => {
+  const mutationKey = ["createPlaylist"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createPlaylist>>,
+    { data: BodyType<PlaylistInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createPlaylist(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePlaylistMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createPlaylist>>
+>;
+export type CreatePlaylistMutationBody = BodyType<PlaylistInput>;
+export type CreatePlaylistMutationError = ErrorType<void>;
+
+/**
+ * @summary Create a new playlist
+ */
+export const useCreatePlaylist = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPlaylist>>,
+    TError,
+    { data: BodyType<PlaylistInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createPlaylist>>,
+  TError,
+  { data: BodyType<PlaylistInput> },
+  TContext
+> => {
+  return useMutation(getCreatePlaylistMutationOptions(options));
+};
+
+/**
+ * @summary Get a specific playlist with its videos
+ */
+export const getGetPlaylistUrl = (playlistId: number) => {
+  return `/api/playlists/${playlistId}`;
+};
+
+export const getPlaylist = async (
+  playlistId: number,
+  options?: RequestInit,
+): Promise<PlaylistWithVideos> => {
+  return customFetch<PlaylistWithVideos>(getGetPlaylistUrl(playlistId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPlaylistQueryKey = (playlistId: number) => {
+  return [`/api/playlists/${playlistId}`] as const;
+};
+
+export const getGetPlaylistQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPlaylist>>,
+  TError = ErrorType<void>,
+>(
+  playlistId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPlaylist>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPlaylistQueryKey(playlistId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlaylist>>> = ({
+    signal,
+  }) => getPlaylist(playlistId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!playlistId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPlaylist>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPlaylistQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPlaylist>>
+>;
+export type GetPlaylistQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a specific playlist with its videos
+ */
+
+export function useGetPlaylist<
+  TData = Awaited<ReturnType<typeof getPlaylist>>,
+  TError = ErrorType<void>,
+>(
+  playlistId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPlaylist>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPlaylistQueryOptions(playlistId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a playlist
+ */
+export const getUpdatePlaylistUrl = (playlistId: number) => {
+  return `/api/playlists/${playlistId}`;
+};
+
+export const updatePlaylist = async (
+  playlistId: number,
+  playlistUpdate: PlaylistUpdate,
+  options?: RequestInit,
+): Promise<Playlist> => {
+  return customFetch<Playlist>(getUpdatePlaylistUrl(playlistId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(playlistUpdate),
+  });
+};
+
+export const getUpdatePlaylistMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePlaylist>>,
+    TError,
+    { playlistId: number; data: BodyType<PlaylistUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updatePlaylist>>,
+  TError,
+  { playlistId: number; data: BodyType<PlaylistUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updatePlaylist"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updatePlaylist>>,
+    { playlistId: number; data: BodyType<PlaylistUpdate> }
+  > = (props) => {
+    const { playlistId, data } = props ?? {};
+
+    return updatePlaylist(playlistId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdatePlaylistMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updatePlaylist>>
+>;
+export type UpdatePlaylistMutationBody = BodyType<PlaylistUpdate>;
+export type UpdatePlaylistMutationError = ErrorType<void>;
+
+/**
+ * @summary Update a playlist
+ */
+export const useUpdatePlaylist = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePlaylist>>,
+    TError,
+    { playlistId: number; data: BodyType<PlaylistUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updatePlaylist>>,
+  TError,
+  { playlistId: number; data: BodyType<PlaylistUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdatePlaylistMutationOptions(options));
+};
+
+/**
+ * @summary Delete a playlist
+ */
+export const getDeletePlaylistUrl = (playlistId: number) => {
+  return `/api/playlists/${playlistId}`;
+};
+
+export const deletePlaylist = async (
+  playlistId: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeletePlaylistUrl(playlistId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletePlaylistMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePlaylist>>,
+    TError,
+    { playlistId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePlaylist>>,
+  TError,
+  { playlistId: number },
+  TContext
+> => {
+  const mutationKey = ["deletePlaylist"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePlaylist>>,
+    { playlistId: number }
+  > = (props) => {
+    const { playlistId } = props ?? {};
+
+    return deletePlaylist(playlistId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePlaylistMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePlaylist>>
+>;
+
+export type DeletePlaylistMutationError = ErrorType<void>;
+
+/**
+ * @summary Delete a playlist
+ */
+export const useDeletePlaylist = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePlaylist>>,
+    TError,
+    { playlistId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deletePlaylist>>,
+  TError,
+  { playlistId: number },
+  TContext
+> => {
+  return useMutation(getDeletePlaylistMutationOptions(options));
+};
+
+/**
+ * @summary Add a video to a playlist
+ */
+export const getAddVideoToPlaylistUrl = (playlistId: number) => {
+  return `/api/playlists/${playlistId}/videos`;
+};
+
+export const addVideoToPlaylist = async (
+  playlistId: number,
+  playlistVideoInput: PlaylistVideoInput,
+  options?: RequestInit,
+): Promise<PlaylistVideo> => {
+  return customFetch<PlaylistVideo>(getAddVideoToPlaylistUrl(playlistId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(playlistVideoInput),
+  });
+};
+
+export const getAddVideoToPlaylistMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addVideoToPlaylist>>,
+    TError,
+    { playlistId: number; data: BodyType<PlaylistVideoInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addVideoToPlaylist>>,
+  TError,
+  { playlistId: number; data: BodyType<PlaylistVideoInput> },
+  TContext
+> => {
+  const mutationKey = ["addVideoToPlaylist"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addVideoToPlaylist>>,
+    { playlistId: number; data: BodyType<PlaylistVideoInput> }
+  > = (props) => {
+    const { playlistId, data } = props ?? {};
+
+    return addVideoToPlaylist(playlistId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddVideoToPlaylistMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addVideoToPlaylist>>
+>;
+export type AddVideoToPlaylistMutationBody = BodyType<PlaylistVideoInput>;
+export type AddVideoToPlaylistMutationError = ErrorType<void>;
+
+/**
+ * @summary Add a video to a playlist
+ */
+export const useAddVideoToPlaylist = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addVideoToPlaylist>>,
+    TError,
+    { playlistId: number; data: BodyType<PlaylistVideoInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addVideoToPlaylist>>,
+  TError,
+  { playlistId: number; data: BodyType<PlaylistVideoInput> },
+  TContext
+> => {
+  return useMutation(getAddVideoToPlaylistMutationOptions(options));
+};
+
+/**
+ * @summary Remove a video from a playlist
+ */
+export const getRemoveVideoFromPlaylistUrl = (
+  playlistId: number,
+  videoId: string,
+) => {
+  return `/api/playlists/${playlistId}/videos/${videoId}`;
+};
+
+export const removeVideoFromPlaylist = async (
+  playlistId: number,
+  videoId: string,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getRemoveVideoFromPlaylistUrl(playlistId, videoId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getRemoveVideoFromPlaylistMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeVideoFromPlaylist>>,
+    TError,
+    { playlistId: number; videoId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeVideoFromPlaylist>>,
+  TError,
+  { playlistId: number; videoId: string },
+  TContext
+> => {
+  const mutationKey = ["removeVideoFromPlaylist"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeVideoFromPlaylist>>,
+    { playlistId: number; videoId: string }
+  > = (props) => {
+    const { playlistId, videoId } = props ?? {};
+
+    return removeVideoFromPlaylist(playlistId, videoId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveVideoFromPlaylistMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeVideoFromPlaylist>>
+>;
+
+export type RemoveVideoFromPlaylistMutationError = ErrorType<void>;
+
+/**
+ * @summary Remove a video from a playlist
+ */
+export const useRemoveVideoFromPlaylist = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeVideoFromPlaylist>>,
+    TError,
+    { playlistId: number; videoId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof removeVideoFromPlaylist>>,
+  TError,
+  { playlistId: number; videoId: string },
+  TContext
+> => {
+  return useMutation(getRemoveVideoFromPlaylistMutationOptions(options));
+};
+
+/**
+ * @summary Get summary stats for the authenticated user playlists
+ */
+export const getGetPlaylistSummaryUrl = () => {
+  return `/api/playlists/stats/summary`;
+};
+
+export const getPlaylistSummary = async (
+  options?: RequestInit,
+): Promise<PlaylistSummary> => {
+  return customFetch<PlaylistSummary>(getGetPlaylistSummaryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPlaylistSummaryQueryKey = () => {
+  return [`/api/playlists/stats/summary`] as const;
+};
+
+export const getGetPlaylistSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPlaylistSummary>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getPlaylistSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPlaylistSummaryQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPlaylistSummary>>
+  > = ({ signal }) => getPlaylistSummary({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPlaylistSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPlaylistSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPlaylistSummary>>
+>;
+export type GetPlaylistSummaryQueryError = ErrorType<void>;
+
+/**
+ * @summary Get summary stats for the authenticated user playlists
+ */
+
+export function useGetPlaylistSummary<
+  TData = Awaited<ReturnType<typeof getPlaylistSummary>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getPlaylistSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPlaylistSummaryQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

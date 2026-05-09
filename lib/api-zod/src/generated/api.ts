@@ -14,3 +14,213 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Search YouTube videos
+ */
+export const SearchVideosQueryParams = zod.object({
+  q: zod.coerce.string(),
+  pageToken: zod.coerce.string().optional(),
+  maxResults: zod.coerce.number().optional(),
+});
+
+export const SearchVideosResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      videoId: zod.string(),
+      title: zod.string(),
+      description: zod.string(),
+      channelTitle: zod.string(),
+      channelId: zod.string(),
+      publishedAt: zod.string(),
+      duration: zod.string().nullish(),
+      viewCount: zod.string().nullish(),
+      likeCount: zod.string().nullish(),
+      thumbnail: zod.object({
+        url: zod.string(),
+        width: zod.number().nullish(),
+        height: zod.number().nullish(),
+      }),
+    }),
+  ),
+  nextPageToken: zod.string().nullish(),
+  totalResults: zod.number(),
+});
+
+/**
+ * @summary Get trending YouTube videos
+ */
+export const GetTrendingVideosQueryParams = zod.object({
+  pageToken: zod.coerce.string().optional(),
+  maxResults: zod.coerce.number().optional(),
+});
+
+export const GetTrendingVideosResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      videoId: zod.string(),
+      title: zod.string(),
+      description: zod.string(),
+      channelTitle: zod.string(),
+      channelId: zod.string(),
+      publishedAt: zod.string(),
+      duration: zod.string().nullish(),
+      viewCount: zod.string().nullish(),
+      likeCount: zod.string().nullish(),
+      thumbnail: zod.object({
+        url: zod.string(),
+        width: zod.number().nullish(),
+        height: zod.number().nullish(),
+      }),
+    }),
+  ),
+  nextPageToken: zod.string().nullish(),
+  totalResults: zod.number(),
+});
+
+/**
+ * @summary Get details for a specific video
+ */
+export const GetVideoDetailsParams = zod.object({
+  videoId: zod.coerce.string(),
+});
+
+export const GetVideoDetailsResponse = zod.object({
+  videoId: zod.string(),
+  title: zod.string(),
+  description: zod.string(),
+  channelTitle: zod.string(),
+  channelId: zod.string(),
+  publishedAt: zod.string(),
+  duration: zod.string().nullish(),
+  viewCount: zod.string().nullish(),
+  likeCount: zod.string().nullish(),
+  thumbnail: zod.object({
+    url: zod.string(),
+    width: zod.number().nullish(),
+    height: zod.number().nullish(),
+  }),
+});
+
+/**
+ * @summary Get all playlists for the authenticated user
+ */
+export const GetMyPlaylistsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  userId: zod.string(),
+  videoCount: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const GetMyPlaylistsResponse = zod.array(GetMyPlaylistsResponseItem);
+
+/**
+ * @summary Create a new playlist
+ */
+
+export const CreatePlaylistBody = zod.object({
+  name: zod.string().min(1),
+  description: zod.string().optional(),
+});
+
+/**
+ * @summary Get a specific playlist with its videos
+ */
+export const GetPlaylistParams = zod.object({
+  playlistId: zod.coerce.number(),
+});
+
+export const GetPlaylistResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  userId: zod.string(),
+  videoCount: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  videos: zod.array(
+    zod.object({
+      id: zod.number(),
+      playlistId: zod.number(),
+      videoId: zod.string(),
+      title: zod.string(),
+      channelTitle: zod.string(),
+      thumbnailUrl: zod.string(),
+      duration: zod.string().nullish(),
+      addedAt: zod.string(),
+    }),
+  ),
+});
+
+/**
+ * @summary Update a playlist
+ */
+export const UpdatePlaylistParams = zod.object({
+  playlistId: zod.coerce.number(),
+});
+
+export const UpdatePlaylistBody = zod.object({
+  name: zod.string().min(1).optional(),
+  description: zod.string().optional(),
+});
+
+export const UpdatePlaylistResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  userId: zod.string(),
+  videoCount: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete a playlist
+ */
+export const DeletePlaylistParams = zod.object({
+  playlistId: zod.coerce.number(),
+});
+
+/**
+ * @summary Add a video to a playlist
+ */
+export const AddVideoToPlaylistParams = zod.object({
+  playlistId: zod.coerce.number(),
+});
+
+export const AddVideoToPlaylistBody = zod.object({
+  videoId: zod.string(),
+  title: zod.string(),
+  channelTitle: zod.string(),
+  thumbnailUrl: zod.string(),
+  duration: zod.string().optional(),
+});
+
+/**
+ * @summary Remove a video from a playlist
+ */
+export const RemoveVideoFromPlaylistParams = zod.object({
+  playlistId: zod.coerce.number(),
+  videoId: zod.coerce.string(),
+});
+
+/**
+ * @summary Get summary stats for the authenticated user playlists
+ */
+export const GetPlaylistSummaryResponse = zod.object({
+  totalPlaylists: zod.number(),
+  totalVideos: zod.number(),
+  recentPlaylists: zod.array(
+    zod.object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      userId: zod.string(),
+      videoCount: zod.number(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+});
