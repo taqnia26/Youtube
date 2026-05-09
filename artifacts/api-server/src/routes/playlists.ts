@@ -83,6 +83,47 @@ router.post("/playlists", requireAuth, async (req: any, res): Promise<void> => {
   res.status(201).json(result);
 });
 
+// GET /playlists/stats/summary - get summary stats (must be before /:playlistId)
+router.get("/playlists/stats/summary", requireAuth, async (req: any, res): Promise<void> => {
+  const [totals] = await db
+    .select({
+      totalPlaylists: count(playlistsTable.id),
+    })
+    .from(playlistsTable)
+    .where(eq(playlistsTable.userId, req.userId));
+
+  const [videoTotals] = await db
+    .select({
+      totalVideos: count(playlistVideosTable.id),
+    })
+    .from(playlistVideosTable)
+    .innerJoin(playlistsTable, eq(playlistVideosTable.playlistId, playlistsTable.id))
+    .where(eq(playlistsTable.userId, req.userId));
+
+  const recentPlaylists = await db
+    .select({
+      id: playlistsTable.id,
+      name: playlistsTable.name,
+      description: playlistsTable.description,
+      userId: playlistsTable.userId,
+      createdAt: playlistsTable.createdAt,
+      updatedAt: playlistsTable.updatedAt,
+      videoCount: count(playlistVideosTable.id),
+    })
+    .from(playlistsTable)
+    .leftJoin(playlistVideosTable, eq(playlistVideosTable.playlistId, playlistsTable.id))
+    .where(eq(playlistsTable.userId, req.userId))
+    .groupBy(playlistsTable.id)
+    .orderBy(sql`${playlistsTable.updatedAt} DESC`)
+    .limit(5);
+
+  res.json({
+    totalPlaylists: totals?.totalPlaylists ?? 0,
+    totalVideos: videoTotals?.totalVideos ?? 0,
+    recentPlaylists,
+  });
+});
+
 // GET /playlists/:playlistId - get playlist with videos
 router.get("/playlists/:playlistId", requireAuth, async (req: any, res): Promise<void> => {
   const params = GetPlaylistParams.safeParse(req.params);
@@ -210,46 +251,5 @@ router.delete(
     res.sendStatus(204);
   }
 );
-
-// GET /playlists/stats/summary - get summary stats
-router.get("/playlists/stats/summary", requireAuth, async (req: any, res): Promise<void> => {
-  const [totals] = await db
-    .select({
-      totalPlaylists: count(playlistsTable.id),
-    })
-    .from(playlistsTable)
-    .where(eq(playlistsTable.userId, req.userId));
-
-  const [videoTotals] = await db
-    .select({
-      totalVideos: count(playlistVideosTable.id),
-    })
-    .from(playlistVideosTable)
-    .innerJoin(playlistsTable, eq(playlistVideosTable.playlistId, playlistsTable.id))
-    .where(eq(playlistsTable.userId, req.userId));
-
-  const recentPlaylists = await db
-    .select({
-      id: playlistsTable.id,
-      name: playlistsTable.name,
-      description: playlistsTable.description,
-      userId: playlistsTable.userId,
-      createdAt: playlistsTable.createdAt,
-      updatedAt: playlistsTable.updatedAt,
-      videoCount: count(playlistVideosTable.id),
-    })
-    .from(playlistsTable)
-    .leftJoin(playlistVideosTable, eq(playlistVideosTable.playlistId, playlistsTable.id))
-    .where(eq(playlistsTable.userId, req.userId))
-    .groupBy(playlistsTable.id)
-    .orderBy(sql`${playlistsTable.updatedAt} DESC`)
-    .limit(5);
-
-  res.json({
-    totalPlaylists: totals?.totalPlaylists ?? 0,
-    totalVideos: videoTotals?.totalVideos ?? 0,
-    recentPlaylists,
-  });
-});
 
 export default router;

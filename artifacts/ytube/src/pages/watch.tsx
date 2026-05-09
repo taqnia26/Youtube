@@ -1,0 +1,188 @@
+import { useEffect, useState } from "react";
+import { Layout } from "@/components/layout";
+import { 
+  useGetVideoDetails, 
+  useGetTrendingVideos,
+  useGetMyPlaylists,
+  useAddVideoToPlaylist,
+  getGetVideoDetailsQueryKey
+} from "@workspace/api-client-react";
+import { VideoCard } from "@/components/video-card";
+import { Loader2, Plus, Check } from "lucide-react";
+import { useRoute } from "wouter";
+import { Show, useUser } from "@clerk/react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
+
+export default function Watch() {
+  const [, params] = useRoute("/watch/:videoId");
+  const videoId = params?.videoId || "";
+  const [isHidden, setIsHidden] = useState(false);
+  const { isSignedIn } = useUser();
+
+  const { data: video, isLoading, isError } = useGetVideoDetails(videoId, {
+    query: {
+      enabled: !!videoId,
+      queryKey: getGetVideoDetailsQueryKey(videoId)
+    }
+  });
+
+  const { data: trendingVideos } = useGetTrendingVideos();
+  const { data: playlists } = useGetMyPlaylists({ query: { enabled: isSignedIn } });
+  
+  const addToPlaylistMutation = useAddVideoToPlaylist();
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsHidden(document.hidden);
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
+  const handleAddToPlaylist = (playlistId: number) => {
+    if (!video) return;
+
+    addToPlaylistMutation.mutate({
+      playlistId,
+      data: {
+        videoId: video.videoId,
+        title: video.title,
+        channelTitle: video.channelTitle,
+        thumbnailUrl: video.thumbnail.url,
+        duration: video.duration || undefined
+      }
+    }, {
+      onSuccess: () => {
+        toast.success("تمت إضافة الفيديو إلى قائمة التشغيل بنجاح");
+      },
+      onError: () => {
+        toast.error("حدث خطأ أثناء إضافة الفيديو");
+      }
+    });
+  };
+
+  return (
+    <Layout>
+      <div className="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+        {/* Main Content */}
+        <div className="flex-1 min-w-0">
+          <div className="aspect-video bg-black rounded-xl overflow-hidden sticky top-16 z-20">
+            {videoId && (
+              <iframe
+                width="100%"
+                height="100%"
+                src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`}
+                title="YouTube video player"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="w-full h-full"
+              ></iframe>
+            )}
+          </div>
+
+          {isLoading && (
+            <div className="py-8 flex justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+          )}
+
+          {video && (
+            <div className="mt-4 space-y-4">
+              <h1 className="text-xl sm:text-2xl font-bold text-white leading-tight">
+                {video.title}
+              </h1>
+              
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-bold">
+                    {video.channelTitle[0]}
+                  </div>
+                  <div>
+                    <div className="font-semibold text-white">{video.channelTitle}</div>
+                    <div className="text-sm text-muted-foreground text-xs">قناة</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Show when="signed-in">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="secondary" className="rounded-full gap-2">
+                          <Plus className="w-4 h-4" />
+                          حفظ
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-56" dir="rtl">
+                        <DropdownMenuLabel>حفظ في قائمة تشغيل</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        {playlists?.map(playlist => (
+                          <DropdownMenuItem 
+                            key={playlist.id} 
+                            onClick={() => handleAddToPlaylist(playlist.id)}
+                            className="cursor-pointer"
+                          >
+                            <span className="flex-1">{playlist.name}</span>
+                          </DropdownMenuItem>
+                        ))}
+                        {playlists?.length === 0 && (
+                          <div className="p-2 text-sm text-muted-foreground text-center">لا توجد قوائم تشغيل. أنشئ واحدة أولاً.</div>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </Show>
+                </div>
+              </div>
+
+              <div className="bg-card rounded-xl p-4 mt-4 text-sm whitespace-pre-wrap text-foreground/90">
+                <div className="font-medium mb-2 text-white">
+                  {video.viewCount} مشاهدة • {new Date(video.publishedAt).toLocaleDateString('ar-EG')}
+                </div>
+                {video.description}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Sidebar */}
+        <div className="w-full lg:w-[350px] xl:w-[400px] shrink-0">
+          <h3 className="font-bold text-lg mb-4 text-white">فيديوهات ذات صلة</h3>
+          <div className="flex flex-col gap-3">
+            {trendingVideos?.items.map(v => (
+              <div key={v.videoId} className="flex gap-2 group cursor-pointer" onClick={() => window.location.href = `/watch/${v.videoId}`}>
+                <div className="w-40 shrink-0 aspect-video rounded-lg overflow-hidden relative bg-muted">
+                  <img src={v.thumbnail.url} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                  {v.duration && <div className="absolute bottom-1 left-1 bg-black/80 px-1 text-[10px] rounded text-white">{v.duration}</div>}
+                </div>
+                <div className="flex-1 py-0.5 min-w-0">
+                  <h4 className="font-semibold text-sm line-clamp-2 leading-tight group-hover:text-primary transition-colors text-white">{v.title}</h4>
+                  <div className="text-xs text-muted-foreground mt-1">{v.channelTitle}</div>
+                  <div className="text-xs text-muted-foreground">{v.viewCount} مشاهدة</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {isHidden && (
+        <div className="fixed bottom-4 left-4 bg-primary text-primary-foreground px-4 py-2 rounded-full shadow-lg text-sm font-medium z-50 flex items-center gap-2 animate-in slide-in-from-bottom-5">
+          <div className="w-2 h-2 rounded-full bg-white animate-pulse"></div>
+          يعمل في الخلفية
+        </div>
+      )}
+    </Layout>
+  );
+}
