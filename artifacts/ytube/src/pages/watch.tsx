@@ -122,25 +122,31 @@ export default function Watch() {
                   <Show when="signed-in">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="secondary" className="rounded-full gap-2">
+                        <Button variant="secondary" className="rounded-full gap-2 px-4">
                           <Plus className="w-4 h-4" />
                           حفظ
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-56">
-                        <DropdownMenuLabel>حفظ في قائمة تشغيل</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        {playlists?.map(playlist => (
-                          <DropdownMenuItem 
-                            key={playlist.id} 
-                            onClick={() => handleAddToPlaylist(playlist.id)}
-                            className="cursor-pointer"
-                          >
-                            <span className="flex-1">{playlist.name}</span>
-                          </DropdownMenuItem>
-                        ))}
-                        {playlists?.length === 0 && (
-                          <div className="p-2 text-sm text-muted-foreground text-center">لا توجد قوائم تشغيل. أنشئ واحدة أولاً.</div>
+                      <DropdownMenuContent align="end" side="bottom" className="w-60 bg-zinc-900 border border-zinc-700 shadow-xl rounded-xl p-1">
+                        <DropdownMenuLabel className="text-xs text-zinc-400 px-3 py-2 font-normal">حفظ في قائمة تشغيل</DropdownMenuLabel>
+                        <DropdownMenuSeparator className="bg-zinc-700 my-1" />
+                        {playlists && playlists.length > 0 ? (
+                          playlists.map(playlist => (
+                            <DropdownMenuItem
+                              key={playlist.id}
+                              onClick={() => handleAddToPlaylist(playlist.id)}
+                              className="cursor-pointer rounded-lg px-3 py-2 text-sm text-white hover:bg-zinc-800 focus:bg-zinc-800 flex items-center gap-2"
+                            >
+                              <div className="w-7 h-7 rounded-md bg-zinc-700 flex items-center justify-center shrink-0">
+                                <Plus className="w-3.5 h-3.5 text-zinc-300" />
+                              </div>
+                              <span className="flex-1 truncate">{playlist.name}</span>
+                            </DropdownMenuItem>
+                          ))
+                        ) : (
+                          <div className="px-3 py-4 text-sm text-zinc-400 text-center">
+                            لا توجد قوائم تشغيل بعد
+                          </div>
                         )}
                       </DropdownMenuContent>
                     </DropdownMenu>
