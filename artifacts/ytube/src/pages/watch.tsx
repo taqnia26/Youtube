@@ -46,12 +46,35 @@ export default function Watch() {
     const handleVisibilityChange = () => {
       setIsHidden(document.hidden);
     };
-
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
+
+  // Save to watch history for personalised recommendations
+  useEffect(() => {
+    if (!video) return;
+    try {
+      const MAX = 20;
+      const stored = localStorage.getItem("ytube_watch_history");
+      const history: Array<{ channelTitle: string; title: string }> = stored
+        ? JSON.parse(stored)
+        : [];
+      // deduplicate by channelTitle + title
+      const entry = { channelTitle: video.channelTitle, title: video.title };
+      const filtered = history.filter(
+        (h) => h.channelTitle !== entry.channelTitle || h.title !== entry.title
+      );
+      filtered.unshift(entry);
+      localStorage.setItem(
+        "ytube_watch_history",
+        JSON.stringify(filtered.slice(0, MAX))
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [video]);
 
   const handleAddToPlaylist = (playlistId: number) => {
     if (!video) return;
