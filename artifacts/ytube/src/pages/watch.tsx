@@ -52,20 +52,34 @@ export default function Watch() {
     };
   }, []);
 
-  // Save to watch history for personalised recommendations
+  // Save to watch history for personalised recommendations & history page
   useEffect(() => {
     if (!video) return;
     try {
-      const MAX = 20;
+      const MAX = 30;
       const stored = localStorage.getItem("ytube_watch_history");
-      const history: Array<{ channelTitle: string; title: string }> = stored
-        ? JSON.parse(stored)
-        : [];
-      // deduplicate by channelTitle + title
-      const entry = { channelTitle: video.channelTitle, title: video.title };
-      const filtered = history.filter(
-        (h) => h.channelTitle !== entry.channelTitle || h.title !== entry.title
-      );
+      const history: Array<{
+        videoId: string;
+        title: string;
+        channelTitle: string;
+        thumbnailUrl: string;
+        duration: string | null;
+        viewCount: string | null;
+        publishedAt: string;
+        watchedAt: string;
+      }> = stored ? JSON.parse(stored) : [];
+
+      const entry = {
+        videoId: video.videoId,
+        title: video.title,
+        channelTitle: video.channelTitle,
+        thumbnailUrl: video.thumbnail.url,
+        duration: video.duration ?? null,
+        viewCount: video.viewCount ?? null,
+        publishedAt: video.publishedAt,
+        watchedAt: new Date().toISOString(),
+      };
+      const filtered = history.filter((h) => h.videoId !== entry.videoId);
       filtered.unshift(entry);
       localStorage.setItem(
         "ytube_watch_history",

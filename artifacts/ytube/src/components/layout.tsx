@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useUser, useClerk, Show } from "@clerk/react";
-import { Search, Home, PlaySquare, ListVideo, LogOut, Menu } from "lucide-react";
+import { Search, Home, ListVideo, LogOut, Menu, History } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -80,6 +80,10 @@ export function Layout({ children }: { children: ReactNode }) {
                 <span className="font-medium">قوائم التشغيل</span>
               </Link>
             </Show>
+            <Link href="/history" className="flex items-center gap-4 px-3 py-2.5 rounded-lg hover:bg-card transition-colors" data-testid="nav-history">
+              <History className="w-5 h-5" />
+              <span className="font-medium">تاريخ المشاهدة</span>
+            </Link>
           </nav>
           <div className="mt-auto px-4 py-4 text-xs text-muted-foreground border-t border-border">
             &copy; 2024 YTube - منصة خالية من الإعلانات

@@ -13,6 +13,7 @@ import Search from "@/pages/search";
 import Watch from "@/pages/watch";
 import Playlists from "@/pages/playlists";
 import PlaylistDetail from "@/pages/playlist-detail";
+import HistoryPage from "@/pages/history";
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -180,6 +181,7 @@ function ClerkProviderWithRoutes() {
           <Route path="/watch/:videoId" component={Watch} />
           <Route path="/playlists" component={Playlists} />
           <Route path="/playlists/:id" component={PlaylistDetail} />
+          <Route path="/history" component={HistoryPage} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route component={NotFound} />
