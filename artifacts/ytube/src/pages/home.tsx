@@ -4,16 +4,28 @@ import { useGetTrendingVideos, useSearchVideos } from "@workspace/api-client-rea
 import { VideoCard } from "@/components/video-card";
 import { Loader2 } from "lucide-react";
 
+interface HistoryEntry {
+  videoId?: string;
+  channelTitle: string;
+  title: string;
+}
+
 function buildRecommendationQuery(): string | null {
   try {
     const stored = localStorage.getItem("ytube_watch_history");
     if (!stored) return null;
-    const history: Array<{ channelTitle: string; title: string }> = JSON.parse(stored);
+    const history: HistoryEntry[] = JSON.parse(stored);
     if (!history.length) return null;
 
-    // Use the most-watched channels (top 3 unique)
-    const channels = Array.from(new Set(history.map((h) => h.channelTitle))).slice(0, 3);
-    return channels.join(" | ");
+    // Count channel frequency to find what the user watches most
+    const freq: Record<string, number> = {};
+    for (const h of history) {
+      if (h.channelTitle) freq[h.channelTitle] = (freq[h.channelTitle] || 0) + 1;
+    }
+
+    // Pick the most-watched channel, falling back to most recent
+    const topChannel = Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0];
+    return topChannel || history[0].channelTitle;
   } catch {
     return null;
   }
