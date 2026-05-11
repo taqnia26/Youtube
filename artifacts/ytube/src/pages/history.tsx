@@ -114,11 +114,15 @@ export default function HistoryPage() {
                     </p>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {entry.viewCount && `${entry.viewCount} مشاهدة • `}
-                      شاهدته{" "}
-                      {formatDistanceToNow(new Date(entry.watchedAt), {
-                        addSuffix: true,
-                        locale: ar,
-                      })}
+                      {entry.watchedAt && !isNaN(new Date(entry.watchedAt).getTime()) && (
+                        <>
+                          شاهدته{" "}
+                          {formatDistanceToNow(new Date(entry.watchedAt), {
+                            addSuffix: true,
+                            locale: ar,
+                          })}
+                        </>
+                      )}
                     </p>
                   </div>
                 </Link>
