@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Layout } from "@/components/layout";
 import { 
   useGetVideoDetails, 
@@ -27,6 +27,7 @@ export default function Watch() {
   const [, params] = useRoute("/watch/:videoId");
   const videoId = params?.videoId || "";
   const [isHidden, setIsHidden] = useState(false);
+  const [descExpanded, setDescExpanded] = useState(false);
   const { isSignedIn } = useUser();
 
   const { data: video, isLoading, isError } = useGetVideoDetails(videoId, {
@@ -79,7 +80,7 @@ export default function Watch() {
       <div className="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
         {/* Main Content */}
         <div className="flex-1 min-w-0">
-          <div className="aspect-video bg-black rounded-xl overflow-hidden sticky top-16 z-20">
+          <div className="aspect-video bg-black rounded-xl overflow-hidden">
             {videoId && (
               <iframe
                 width="100%"
@@ -147,11 +148,21 @@ export default function Watch() {
                 </div>
               </div>
 
-              <div className="bg-card rounded-xl p-4 mt-4 text-sm whitespace-pre-wrap text-foreground/90">
+              <div className="bg-card rounded-xl p-4 mt-4 text-sm text-foreground/90">
                 <div className="font-medium mb-2 text-white">
                   {video.viewCount} مشاهدة • {new Date(video.publishedAt).toLocaleDateString('ar-EG')}
                 </div>
-                {video.description}
+                <p className={`whitespace-pre-wrap leading-relaxed ${!descExpanded ? "line-clamp-3" : ""}`}>
+                  {video.description}
+                </p>
+                {video.description && video.description.length > 150 && (
+                  <button
+                    onClick={() => setDescExpanded(v => !v)}
+                    className="mt-2 text-xs font-semibold text-primary hover:underline"
+                  >
+                    {descExpanded ? "عرض أقل" : "عرض المزيد"}
+                  </button>
+                )}
               </div>
             </div>
           )}
